@@ -1,0 +1,48 @@
+{
+  "name": "\u0423\u0432\u0435\u0434\u043e\u043c\u043b\u0435\u043d\u0438\u0435 \u043e \u043d\u043e\u0432\u043e\u0439 \u0437\u0430\u044f\u0432\u043a\u0435",
+  "definition": {
+    "document": {
+      "dsl": "1.0.0",
+      "name": "lead_notification",
+      "version": "1.0",
+      "namespace": "base44"
+    },
+    "do": [
+      {
+        "notify_owner": {
+          "call": "send_email",
+          "with": {
+            "template_name": "NewLead",
+            "to": "info@pkvartira.ru",
+            "category": "transactional",
+            "description": "\u0414\u0430\u043d\u043d\u044b\u0435 \u043a\u043b\u0438\u0435\u043d\u0442\u0430 \u0438 \u043e\u0431\u044a\u0435\u043a\u0442\u0430 \u0438\u0437 \u043d\u043e\u0432\u043e\u0439 \u0437\u0430\u044f\u0432\u043a\u0438",
+            "variables": {
+              "name": "${ .trigger.data.name // \"\u0411\u0435\u0437 \u0438\u043c\u0435\u043d\u0438\" }",
+              "phone": "${ .trigger.data.phone // \"\u2014\" }",
+              "object_type": "${ .trigger.data.object_type // \"\u041d\u0435 \u0443\u043a\u0430\u0437\u0430\u043d\" }",
+              "area": "${ .trigger.data.area // \"\u2014\" }",
+              "message": "${ .trigger.data.message // \"\u0411\u0435\u0437 \u043a\u043e\u043c\u043c\u0435\u043d\u0442\u0430\u0440\u0438\u044f\" }",
+              "source": "${ .trigger.data.source // \"\u0421\u0430\u0439\u0442\" }"
+            }
+          },
+          "then": "end",
+          "x-base44": {
+            "title": "\u041f\u0438\u0441\u044c\u043c\u043e \u0432\u043b\u0430\u0434\u0435\u043b\u044c\u0446\u0443",
+            "description": "info@pkvartira.ru"
+          }
+        }
+      }
+    ]
+  },
+  "trigger": {
+    "condition": null,
+    "config": {
+      "trigger_type": "entity",
+      "events": [
+        "create"
+      ],
+      "entity_name": "Lead"
+    }
+  },
+  "description": "\u041e\u0442\u043f\u0440\u0430\u0432\u043b\u044f\u0435\u0442 \u043f\u0438\u0441\u044c\u043c\u043e \u0432\u043b\u0430\u0434\u0435\u043b\u044c\u0446\u0443 \u0441\u0442\u0443\u0434\u0438\u0438, \u043a\u043e\u0433\u0434\u0430 \u043d\u0430 \u0441\u0430\u0439\u0442\u0435 \u043e\u0441\u0442\u0430\u0432\u043b\u0435\u043d\u0430 \u0437\u0430\u044f\u0432\u043a\u0430"
+}

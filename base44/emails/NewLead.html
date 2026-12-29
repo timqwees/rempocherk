@@ -1,0 +1,58 @@
+<mjml>
+  <mj-head>
+    <mj-title>Новая заявка с сайта: {{name}}, {{phone}}</mj-title>
+    <mj-preview>{{object_type}} · {{area}} м² · перезвоните клиенту</mj-preview>
+    <mj-attributes>
+      <mj-all font-family="Inter, Helvetica, Arial, sans-serif" />
+      <mj-section background-color="#fbf8f4" padding="0 36px" />
+      <mj-text color="#2f231e" font-size="15px" line-height="1.6" padding="0" />
+      <mj-button background-color="#8d4d35" color="#ffffff" border-radius="24px" font-weight="600" inner-padding="14px 28px" align="left" />
+      <mj-class name="h" font-family="'Cormorant Garamond', Georgia, serif" font-weight="600" />
+      <mj-class name="label" font-size="12px" color="#8d4d35" text-transform="uppercase" letter-spacing="1px" />
+    </mj-attributes>
+  </mj-head>
+  <mj-body background-color="#f7f3ed">
+    <mj-section background-color="#8d4d35" padding="20px 36px">
+      <mj-group>
+        <mj-column width="20%" vertical-align="middle">
+          <mj-image src="https://media.base44.com/images/public/6b1d843e0aa79a5d85488239/ad45bb8d5fdc0e0066edf459e5e8a8ac_logo.png" alt="Почерк ремонта" width="44px" align="left" padding="0" />
+        </mj-column>
+        <mj-column width="80%" vertical-align="middle">
+          <mj-text color="#ffffff" font-size="16px" font-weight="600">Почерк ремонта</mj-text>
+        </mj-column>
+      </mj-group>
+    </mj-section>
+
+    <mj-section padding="40px 36px 8px">
+      <mj-column>
+        <mj-text mj-class="h" font-size="34px" line-height="1.1">Новая заявка: {{name}}</mj-text>
+        <mj-text padding="12px 0 0" color="#6b5a52">Клиент оставил заявку на сайте. Лучше перезвонить в течение 15 минут.</mj-text>
+      </mj-column>
+    </mj-section>
+
+    <mj-section padding="24px 36px 0">
+      <mj-column>
+        <mj-text mj-class="label">Телефон</mj-text>
+        <mj-text font-size="22px" font-weight="600" padding="4px 0 18px">{{phone}}</mj-text>
+        <mj-text mj-class="label">Объект</mj-text>
+        <mj-text padding="4px 0 18px">{{object_type}}, {{area}} м²</mj-text>
+        <mj-text mj-class="label">Комментарий</mj-text>
+        <mj-text padding="4px 0 18px">{{message}}</mj-text>
+        <mj-text mj-class="label">Страница</mj-text>
+        <mj-text padding="4px 0 0">{{source}}</mj-text>
+      </mj-column>
+    </mj-section>
+
+    <mj-section padding="28px 36px 44px">
+      <mj-column>
+        <mj-button href="https://prime-design-moscow.base44.app">Открыть сайт</mj-button>
+      </mj-column>
+    </mj-section>
+
+    <mj-section background-color="#f7f3ed" padding="20px 36px">
+      <mj-column>
+        <mj-text font-size="12px" color="#6b5a52">Все заявки хранятся в разделе данных приложения (Lead).</mj-text>
+      </mj-column>
+    </mj-section>
+  </mj-body>
+</mjml>

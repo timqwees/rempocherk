@@ -1,0 +1,161 @@
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,500&family=Inter+Tight:wght@400;500;600;700&family=Inter:wght@300;400;500&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 36 38% 95%;
+    --foreground: 20 22% 15%;
+    --card: 38 44% 97%;
+    --card-foreground: 20 22% 15%;
+    --popover: 38 44% 97%;
+    --popover-foreground: 20 22% 15%;
+    --primary: 16 45% 38%;
+    --primary-foreground: 36 45% 96%;
+    --secondary: 28 32% 86%;
+    --secondary-foreground: 20 22% 18%;
+    --muted: 34 30% 91%;
+    --muted-foreground: 20 12% 38%;
+    --accent: 28 32% 88%;
+    --accent-foreground: 20 22% 15%;
+    --destructive: 0 60% 38%;
+    --destructive-foreground: 36 45% 96%;
+    --border: 26 20% 82%;
+    --input: 26 20% 78%;
+    --ring: 16 45% 38%;
+    --chart-1: 16 45% 38%;
+    --chart-2: 28 32% 66%;
+    --chart-3: 20 22% 26%;
+    --chart-4: 200 16% 55%;
+    --chart-5: 34 32% 76%;
+    --radius: 1rem;
+    --font-heading: 'Inter Tight', 'Helvetica Neue', Arial, sans-serif;
+    --font-body: 'Inter', 'Helvetica Neue', Arial, sans-serif;
+    --font-display: 'Cormorant Garamond', 'Georgia', 'Times New Roman', serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+    --sidebar-background: 36 38% 96%;
+    --sidebar-foreground: 20 22% 15%;
+    --sidebar-primary: 16 45% 38%;
+    --sidebar-primary-foreground: 36 45% 96%;
+    --sidebar-accent: 28 32% 90%;
+    --sidebar-accent-foreground: 20 22% 15%;
+    --sidebar-border: 26 20% 82%;
+    --sidebar-ring: 16 45% 38%;
+  }
+
+  .dark {
+    --background: 36 38% 95%;
+    --foreground: 20 22% 15%;
+    --card: 38 44% 97%;
+    --card-foreground: 20 22% 15%;
+    --popover: 38 44% 97%;
+    --popover-foreground: 20 22% 15%;
+    --primary: 16 45% 38%;
+    --primary-foreground: 36 45% 96%;
+    --secondary: 28 32% 86%;
+    --secondary-foreground: 20 22% 18%;
+    --muted: 34 30% 91%;
+    --muted-foreground: 20 12% 38%;
+    --accent: 28 32% 88%;
+    --accent-foreground: 20 22% 15%;
+    --destructive: 0 60% 38%;
+    --destructive-foreground: 36 45% 96%;
+    --border: 26 20% 82%;
+    --input: 26 20% 78%;
+    --ring: 16 45% 38%;
+    --chart-1: 16 45% 38%;
+    --chart-2: 28 32% 66%;
+    --chart-3: 20 22% 26%;
+    --chart-4: 200 16% 55%;
+    --chart-5: 34 32% 76%;
+    --sidebar-background: 36 38% 96%;
+    --sidebar-foreground: 20 22% 15%;
+    --sidebar-primary: 16 45% 38%;
+    --sidebar-primary-foreground: 36 45% 96%;
+    --sidebar-accent: 28 32% 90%;
+    --sidebar-accent-foreground: 20 22% 15%;
+    --sidebar-border: 26 20% 82%;
+    --sidebar-ring: 16 45% 38%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 80px;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    @apply bg-background text-foreground font-body;
+    font-feature-settings: "kern" 1, "liga" 1;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  button:not(:disabled),
+  a.bg-primary {
+    transition-property: color, background-color, transform;
+    transition-duration: 200ms;
+  }
+
+  button:not(:disabled):active,
+  a.bg-primary:active {
+    transform: scale(0.97);
+  }
+
+  ::selection {
+    background-color: hsl(var(--primary));
+    color: hsl(var(--primary-foreground));
+  }
+}
+
+@keyframes marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@layer utilities {
+  .marquee {
+    animation: marquee 42s linear infinite;
+  }
+
+  .grain {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    pointer-events: none;
+    opacity: 0.05;
+    mix-blend-mode: multiply;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E");
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee {
+    animation: none;
+  }
+
+  html {
+    scroll-behavior: auto;
+  }
+}
