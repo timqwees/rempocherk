@@ -1,12 +1,19 @@
-# Base44 App — TanStack Start
+# rempocherk
 
 A full-stack Base44 app: [TanStack Start](https://tanstack.com/start) (React 19, plain JavaScript) with file-based routes, server functions and server routes, server-rendered and hosted by Base44.
 
-## What is in the starter
+## Routes
 
-| Route | File |
-| --- | --- |
-| `/` | `src/routes/index.jsx` — a placeholder home page, replaced by the app's own |
+- `/` — landing page
+- `/uslugi` and `/uslugi/*` — services and their detail pages
+- `/proekty` and `/proekty/*` — portfolio and project pages
+- `/stati` and `/stati/*` — blog index and articles
+- `/ceny` — prices
+- `/o-studii` — about the studio
+- `/kontakty` — contacts
+- `/privacy` — privacy policy
+
+## Run locally
 
 ## Run locally
 
@@ -47,3 +54,6 @@ There is no `index.html`: the HTML document is rendered on the server from `src/
 - **Sign-in and gated pages** are not wired in the starter: `src/components/auth/` holds the pages (login, register, password reset, MCP consent) and a login gate for `src/routes/_authed/`, to add when the app needs them. See **Adding Authentication** in `AGENTS.md`.
 - **AI**: TanStack AI is installed and runs on the Base44 AI gateway, with no API key and usage billed to the app's AI credits. `gatewayModel(context.getBase44())` in `src/lib/ai.server.js` builds the adapter; `AGENTS.md` has a streaming chat example (a server function plus `useChat`).
 - **Caching**: the platform caches only what a route opts into via `headers()` (`Cache-Control: public, s-maxage=…`). Everything else is served fresh.
+=======
+# rempocherk
+>>>>>>> origin/main
