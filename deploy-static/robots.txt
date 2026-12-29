@@ -1,0 +1,148 @@
+# Content-Signal: search=yes, ai-train=yes, ai-input=yes
+Content-Signal: search=yes, ai-train=yes, ai-input=yes
+
+Clean-param: utm_source&utm_medium&utm_campaign&utm_term&utm_content&yclid&gclid&fbclid&ref&from&source
+
+User-agent: *
+Disallow: /opensearch.xml
+Disallow: /public/documents/
+Disallow: /public/assets/files/
+Disallow: /storage/
+Disallow: /api/
+Disallow: /mcp/
+Disallow: /indexnow/
+Disallow: /admin/
+Disallow: /wp-admin/
+Disallow: /wp-login.php
+Disallow: /xmlrpc.php
+Disallow: /.git/
+Disallow: /.env
+Disallow: /backup/
+Disallow: /backups/
+Disallow: /logs/
+Disallow: /tmp/
+Disallow: /vendor/
+Disallow: /node_modules/
+Disallow: /composer.
+Disallow: /package.json
+Disallow: /yarn.lock
+Disallow: /pnpm-lock.yaml
+Disallow: /.htaccess
+Disallow: /.htpasswd
+Disallow: /robots.php
+Disallow: /phpinfo.php
+Disallow: /server-status
+Disallow: /server-info
+Allow: /*?page=
+Allow: /proekty/
+
+User-agent: Yandex
+Disallow: /opensearch.xml
+Disallow: /public/documents/
+Disallow: /public/assets/files/
+Disallow: /storage/
+Disallow: /api/
+Disallow: /mcp/
+Disallow: /indexnow/
+Disallow: /admin/
+Disallow: /wp-admin/
+Disallow: /wp-login.php
+Disallow: /xmlrpc.php
+Disallow: /.git/
+Disallow: /.env
+Disallow: /backup/
+Disallow: /backups/
+Disallow: /logs/
+Disallow: /tmp/
+Disallow: /vendor/
+Disallow: /node_modules/
+Disallow: /composer.
+Disallow: /package.json
+Disallow: /yarn.lock
+Disallow: /pnpm-lock.yaml
+Disallow: /.htaccess
+Disallow: /.htpasswd
+Disallow: /robots.php
+Disallow: /phpinfo.php
+Disallow: /server-status
+Disallow: /server-info
+Allow: /*?page=
+Allow: /proekty/
+
+User-agent: Googlebot
+Disallow: /opensearch.xml
+Disallow: /public/documents/
+Disallow: /public/assets/files/
+Disallow: /storage/
+Disallow: /api/
+Disallow: /mcp/
+Disallow: /indexnow/
+Disallow: /admin/
+Disallow: /wp-admin/
+Disallow: /wp-login.php
+Disallow: /xmlrpc.php
+Disallow: /.git/
+Disallow: /.env
+Disallow: /backup/
+Disallow: /backups/
+Disallow: /logs/
+Disallow: /tmp/
+Disallow: /vendor/
+Disallow: /node_modules/
+Disallow: /composer.
+Disallow: /package.json
+Disallow: /yarn.lock
+Disallow: /pnpm-lock.yaml
+Disallow: /.htaccess
+Disallow: /.htpasswd
+Disallow: /robots.php
+Disallow: /phpinfo.php
+Disallow: /server-status
+Disallow: /server-info
+Allow: /*?page=
+Allow: /proekty/
+
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: GPTBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: anthropic-ai
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+User-agent: CCBot
+Allow: /
+
+User-agent: Applebot-Extended
+Allow: /
+
+User-agent: Bytespider
+Allow: /
+
+User-agent: cohere-ai
+Allow: /
+
+User-agent: Diffbot
+Allow: /
+
+User-agent: *
+Allow: /.well-known/agents.json
+Allow: /ai-plugin.json
+Allow: /openapi.yaml
+Allow: /.well-known/api-catalog
+Allow: /.well-known/agent-skills/index.json
+
+Sitemap: http://127.0.0.1/sitemap.xml
