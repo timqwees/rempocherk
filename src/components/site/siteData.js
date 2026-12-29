@@ -1,32 +1,32 @@
 export const IMAGES = {
   living:
-    "https://media.base44.com/images/public/6b1d843e0aa79a5d85488239/9978aa398cc2c08c043b9f3fcf9e52b1_generated_image.png",
+    "/assets/rempo/living.jpg",
   office:
-    "https://media.base44.com/images/public/6b1d843e0aa79a5d85488239/6272da18862cc914de24898b760352ca_generated_image.png",
+    "/assets/rempo/office.jpg",
   kitchen:
-    "https://media.base44.com/images/public/6b1d843e0aa79a5d85488239/734cb75d4bbf71bdd098c812a53d2130_generated_image.png",
+    "/assets/rempo/kitchen.jpg",
   bathroom:
-    "https://media.base44.com/images/public/6b1d843e0aa79a5d85488239/d581337ef5f97dddd4bb470cd2169462_generated_image.png",
+    "/assets/rempo/bathroom.jpg",
   house:
-    "https://media.base44.com/images/public/6b1d843e0aa79a5d85488239/d15a678698d01af0d065641689d5522e_generated_image.png",
+    "/assets/rempo/house.jpg",
   newbuild:
-    "https://media.base44.com/images/public/6b1d843e0aa79a5d85488239/32c723e298c09e540ee9df5a81626187_generated_image.png",
+    "/assets/rempo/newbuild.jpg",
   boutique:
-    "https://media.base44.com/images/public/6b1d843e0aa79a5d85488239/2e0b69587e1f1c5d358a8f2567603293_generated_image.png",
+    "/assets/rempo/boutique.jpg",
   restaurant:
-    "https://media.base44.com/images/public/6b1d843e0aa79a5d85488239/5799dcbc3771a4b7e14c10d354318ea3_generated_image.png",
+    "/assets/rempo/restaurant.jpg",
   blueprint:
-    "https://media.base44.com/images/public/6b1d843e0aa79a5d85488239/fdbd7748b81b9f0ff8e8fd2d40699935_generated_image.png",
+    "/assets/rempo/blueprint.jpg",
   bedroom:
-    "https://media.base44.com/images/public/6b1d843e0aa79a5d85488239/d3a368019b751deaef94d1ee98aba036_generated_image.png",
+    "/assets/rempo/bedroom.jpg",
 };
 
 export const LOGOS = {
-  markSvg: "https://base44.app/api/apps/6b1d843e0aa79a5d85488239/files/mp/public/6b1d843e0aa79a5d85488239/8b8d84b0873efc0303bdcd2db85d37d8_pocherk-mark.svg",
-  logoSvg: "https://base44.app/api/apps/6b1d843e0aa79a5d85488239/files/mp/public/6b1d843e0aa79a5d85488239/3c4dc56cf4504128950472761e167b72_pocherk-logo.svg",
-  mark: "https://base44.app/api/apps/6b1d843e0aa79a5d85488239/files/mp/public/6b1d843e0aa79a5d85488239/1635c806700b2dcbdadb74bc0fb5455b_logo-mark.jpg",
-  wordmark: "https://base44.app/api/apps/6b1d843e0aa79a5d85488239/files/mp/public/6b1d843e0aa79a5d85488239/39736460a39f5c6e55e6e848981e0b00_logo-word.jpg",
-  full: "https://base44.app/api/apps/6b1d843e0aa79a5d85488239/files/mp/public/6b1d843e0aa79a5d85488239/4083ca3f013e4a023874a9623a97cc01_logo-full.jpg",
+  markSvg: "/assets/rempo/markSvg.svg",
+  logoSvg: "/assets/rempo/logoSvg.svg",
+  mark: "/assets/rempo/mark.jpg",
+  wordmark: "/assets/rempo/wordmark.jpg",
+  full: "/assets/rempo/full.jpg",
 };
 
 export const NAV_LINKS = [

@@ -2,8 +2,6 @@ import { HeadContent, Outlet, Scripts, createRootRoute } from "@tanstack/react-r
 import { DefaultCatchBoundary } from "@/components/DefaultCatchBoundary";
 import { NotFound } from "@/components/NotFound";
 import { Toaster } from "@/components/ui/sonner";
-import { AuthProvider } from "@/lib/AuthContext";
-import { Base44Scripts } from "base44:document";
 import appCss from "@/index.css?url";
 import { LOGOS } from "@/components/site/siteData";
 import FloatingContact from "@/components/site/FloatingContact";
@@ -26,7 +24,6 @@ export const Route = createRootRoute({
     ],
     links: [
       { rel: "stylesheet", href: appCss },
-      { rel: "preconnect", href: "https://media.base44.com" },
       { rel: "icon", type: "image/svg+xml", href: LOGOS.markSvg },
       { rel: "apple-touch-icon", href: LOGOS.mark },
     ],
@@ -39,11 +36,11 @@ export const Route = createRootRoute({
 
 function RootComponent() {
   return (
-    <AuthProvider>
+    <>
       <Outlet />
       <FloatingContact />
       <Toaster />
-    </AuthProvider>
+    </>
   );
 }
 
@@ -57,7 +54,6 @@ function RootDocument({ children }) {
       {/* data-react-root: the builder's preview bridge looks for #root and falls back to this. */}
       <body data-react-root="true">
         {children}
-        <Base44Scripts />
         <Scripts />
       </body>
     </html>

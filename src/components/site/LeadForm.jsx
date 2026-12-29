@@ -1,10 +1,10 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { Loader2 } from "lucide-react";
-import { base44 } from "@/api/base44Client";
 import FormField from "./FormField";
 import ObjectTypePicker from "./ObjectTypePicker";
 import { CONTACTS, OBJECT_TYPES } from "./siteData";
+import { createLeadToken, submitLeadToPhp } from "@/lib/phpLead";
 
 const EMPTY = { name: "", phone: "", area: "", message: "" };
 
@@ -20,14 +20,22 @@ export default function LeadForm({ onSuccess, source = "Сайт — заявк�
   const [objectType, setObjectType] = useState(OBJECT_TYPES[0]);
   const [errors, setErrors] = useState({});
   const [status, setStatus] = useState("idle");
+  const tokenRef = useRef(null);
+
+  const ensureToken = () => {
+    if (!tokenRef.current) tokenRef.current = createLeadToken();
+    return tokenRef.current;
+  };
 
   const field = (key) => ({
     value: form[key],
     error: errors[key],
     onChange: (event) => {
+      ensureToken();
       setForm((prev) => ({ ...prev, [key]: event.target.value }));
       setErrors((prev) => ({ ...prev, [key]: undefined }));
     },
+    onFocus: () => ensureToken(),
   });
 
   const handleSubmit = async (event) => {
@@ -39,14 +47,15 @@ export default function LeadForm({ onSuccess, source = "Сайт — заявк�
     setStatus("submitting");
     const area = Number(form.area.replace(/[^\d]/g, ""));
     try {
-      await base44.entities.Lead.create({
+      await submitLeadToPhp({
         name: form.name.trim(),
         phone: form.phone.trim(),
-        object_type: objectType,
         message: form.message.trim(),
+        objectType,
+        area: area > 0 ? area : undefined,
         source,
-        status: "new",
-        ...(area > 0 ? { area } : {}),
+        formId: "lead-form",
+        token: ensureToken(),
       });
       onSuccess();
     } catch {

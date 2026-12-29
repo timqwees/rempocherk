@@ -1,6 +1,5 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { ArrowLeft, ArrowRight } from "lucide-react";
-import { base44 } from "@/api/base44Client";
 import MaskHeading from "./MaskHeading";
 import AreaStepper from "./AreaStepper";
 import QuizOptions from "./QuizOptions";
@@ -8,6 +7,7 @@ import QuizContact from "./QuizContact";
 import QuizResult from "./QuizResult";
 import { QUIZ_STEPS, rub } from "./calcData";
 import { estimate, summary } from "./quizEstimate";
+import { createLeadToken, submitLeadToPhp } from "@/lib/phpLead";
 
 const START = { area: 60 };
 const TOTAL = QUIZ_STEPS.length + 1;
@@ -16,24 +16,33 @@ export default function RenovationQuiz() {
   const [step, setStep] = useState(0);
   const [answers, setAnswers] = useState(START);
   const [result, setResult] = useState(null);
+  const tokenRef = useRef(null);
+
+  const ensureToken = () => {
+    if (!tokenRef.current) tokenRef.current = createLeadToken();
+    return tokenRef.current;
+  };
+
   const current = QUIZ_STEPS[step];
   const answered = current ? Boolean(answers[current.id]) : true;
 
   const select = (value) => {
+    ensureToken();
     setAnswers((prev) => ({ ...prev, [current.id]: value }));
     if (current.options) setStep((s) => s + 1);
   };
 
   const submit = async ({ name, phone }) => {
     const total = estimate(answers);
-    await base44.entities.Lead.create({
+    await submitLeadToPhp({
       name,
       phone,
-      object_type: "Квартира",
-      area: Number(answers.area) || undefined,
       message: `${summary(answers)}\nПредварительно: от ${rub(total)}`,
+      objectType: "Квартира",
+      area: Number(answers.area) || undefined,
       source: "Сайт — квиз «Стоимость ремонта под ключ»",
-      status: "new",
+      formId: "quiz-contact",
+      token: ensureToken(),
     });
     setResult(total);
   };

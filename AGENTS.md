@@ -2,9 +2,11 @@
 
 ## Project Context
 
-This is a Base44 app repository built with **TanStack Start** (React 19, plain JavaScript — no TypeScript): file-based routes, server functions and server routes, server-side rendering by default. Treat it as user-owned application code, keep changes focused on the user's request, and preserve the conventions below.
+This is a TanStack Start app (React 19, plain JavaScript — no TypeScript): file-based routes, server functions and server routes, server-side rendering by default. Treat it as user-owned application code, keep changes focused on the user's request, and preserve the conventions below.
 
-Start with `README.md` for local setup and the publish workflow.
+> **Standalone deployment (current):** the public site is built and run as a normal Node SSR app (`npm run build` → `dist/client` + `dist/server`, then `node scripts/node-server.mjs`). The Base44/Cloudflare Vite plugins and Base44 runtime middleware are intentionally not used; lead forms go to the PHP/QweesCore backend. Base44 SDK/auth/AI sections below are legacy reference only — they apply if you deliberately re-add those features. See `README.md` and `DEPLOY_PHASE2.md`.
+
+Start with `README.md` for local setup and deployment.
 
 ## Base44 References
 
@@ -22,16 +24,17 @@ npx skills add base44/skills
 - `src/routes/__root.jsx`: the HTML document (`<html>`, `<head>` via `HeadContent`, `<Scripts />`) and the providers. There is **no `index.html`**.
 - `src/routes/*.jsx`: one page per file (`index.jsx` → `/`, `posts.$id.jsx` → `/posts/$id`). `src/routes/api/*.js`: server routes (raw HTTP endpoints). `src/routeTree.gen.ts` is generated on every dev/build run — never edit or commit it (it is the one TypeScript file, owned by the router plugin).
 - `src/lib/server-fns.js`: where server functions (`createServerFn`), the data layer pages call, go. The starter has none yet: create the file with the first one.
-- `src/start.js`: the Start instance; it applies `src/lib/auth-middleware.js` — `authMiddleware` to every server function and `base44RequestMiddleware` to every request — so each server function and server route handler gets `context.getBase44()` (returns a server-side SDK client acting as the visitor, created on first call) without opting in. Only call it when the handler needs Base44 — it requires the platform headers, and a handler that never calls it must still answer without them.
-- `src/server.js`, `src/lib/error-capture.js` and `src/lib/error-capture.server.js`: Base44 managed files that report the app's server errors to Base44, so its owner sees them as alerts. Each carries a version marker and Base44 replaces it with newer versions: never edit, move or delete them, keep `src/server.js` as `main` in `wrangler.jsonc`, and keep the two error-capture middlewares first in `src/start.js`. They change nothing a visitor gets back.
-- `src/lib/auth-middleware.js`: the server-side SDK client, built from the platform headers with `createClientFromRequest` and handed to every server function and server route as `context.getBase44()`. `src/api/base44Client.js`: the browser SDK client, same as the Base44 SPA template — leave it at that path, the builder tooling probes it.
+- `src/start.js`: the Start instance. In the standalone setup it is a plain `createStart(() => ({}))` with no Base44 middleware. If you later add server functions that need the Base44 SDK, add the middleware there and call `context.getBase44()` only in handlers that actually need it.
+- `src/server.js`: the Node entry (`export default { fetch }`) used by `scripts/node-server.mjs`. The Base44 error-capture files are legacy and are not part of the public build; do not reintroduce Cloudflare/Worker imports into the default build.
+- `src/lib/auth-middleware.js`, `src/api/base44Client.js`: Base44 SDK helpers for legacy auth/AI pages. They are not reachable from the public routes and are not in the public bundle. Keep them only if you plan to add auth/AI; otherwise remove them with the now-unused `@base44/sdk` dependency.
 - `src/lib/AuthContext.jsx`: client-side session (`useAuth()`: `user`, `isAuthenticated`, `isLoadingAuth`, `authError`, `refresh`, `logout`, `navigateToLogin`), resolved after hydration as `authQuery` in the router's QueryClient (one `/me` call per page load when an access token is present, none for anonymous visitors; shared with the login gate, which reads it from the router context).
 - `src/components/auth/`: auth boilerplate — the auth pages and a login gate. Nothing imports it until you wire it in; see **Adding Authentication**.
-- `__root.jsx` renders `<Base44Scripts />` (from `base44:document`, a virtual module the Base44 Vite plugin serves) in `<body>` right before `<Scripts />`: the builder and analytics hooks an `index.html` app gets injected. Keep it there — never in `head()`, and not after `<Scripts />` (module scripts run in document order, so the error handlers must come before the app entry). Keep `data-react-root` on `<body>` too; the builder's preview bridge reads it.
+- `__root.jsx` renders the shared document (`<head>` via `HeadContent`, `<Scripts />`) and intentionally does **not** render `<Base44Scripts />`: there is no Base44 runtime in the standalone build. Keep `data-react-root` on `<body>` only if a preview bridge needs it.
 - App chrome: the starter has none. A shared header or nav is a component the app writes, rendered around `<Outlet />` by a layout route, so the auth pages stay outside it: `__root.jsx` while the app has no auth routes; `_authed.jsx` once it has them, with gated pages under `_authed/`; and if it also keeps public pages, a pathless `_site.jsx` rendering the same component, with those pages under `_site/`. The home page (`/`) is one file — `index.jsx`, `_authed/index.jsx` or `_site/index.jsx`: move it there, never copy it.
 - `src/components/ui/`: shadcn/ui kit (JSX, shared with the Base44 SPA template). `src/index.css` + `tailwind.config.js`: design tokens.
-- `vite.config.js`: `base44()` (sandbox/platform wiring), `cloudflare({ viteEnvironment: { name: "ssr" } })`, `tanstackStart()`, `react()`. The Cloudflare plugin runs the server in `workerd` and emits the build Base44's publish reads. Do not remove or reorder any of them. Keep `PREBUNDLE`: Vite bundles every runtime dependency in `package.json` at startup, for the browser and the server, so a package first imported mid-session can't make the server render load a second React. A new dependency joins it automatically.
-- `wrangler.jsonc`: the Worker's entry (`src/server.js`), compatibility date and `nodejs_compat`. Keep `main` and `nodejs_compat`. Bindings and `vars` in it are not deployed: secrets come from the Base44 dashboard / `base44 secrets set`.
+- `vite.config.js`: `tanstackStart()`, `react()`, plus a dev-only proxy for `/send/email` and the SEO endpoints to `PHP_PROXY_TARGET` (default `http://127.0.0.1:8080`). There is deliberately **no** `base44()` or `cloudflare()` plugin: the build emits a Node SSR bundle, not a Worker. Keep `PREBUNDLE`: Vite bundles every runtime dependency in `package.json` at startup, for the browser and the server, so a package first imported mid-session can't make the server render load a second React. A new dependency joins it automatically.
+- `scripts/node-server.mjs`: production Node adapter. It serves `dist/client` statically, runs the TanStack Start handler for pages/404s, and proxies `/send/email`, `/robots.txt`, sitemaps and `/llms*.txt` to `PHP_ENDPOINT` while preserving the original `Host` header.
+- `wrangler.jsonc` / the `base44/` folder: legacy Base44/Cloudflare artifacts, not used by the Node build. Leave them only if you may return to that platform; otherwise remove them before deploy.
 
 ## Adding Authentication
 
@@ -136,12 +139,12 @@ const { messages, sendMessage, isLoading } = useChat({
 
 ## Working Notes
 
-- `npm run dev` runs the TanStack dev server (Vite); server code runs in `workerd`, exactly as in production.
-- `npm run build` emits `dist/client` (static assets), `dist/server` (the Worker) and `.wrangler/deploy/config.json` (what publish reads). Never commit any of them.
+- `npm run dev` runs the TanStack dev server (Vite) with the PHP proxy above; `npm start` runs the built app with `scripts/node-server.mjs` (set `PORT`, `HOST`, `PHP_ENDPOINT`).
+- `npm run build` emits `dist/client` (static assets) and `dist/server/server.js` (Node SSR entry). Never commit `dist/` or `.wrangler/`.
 - Read secrets inside a handler with `secrets.get("NAME")` from `base44:runtime`. Never from client code.
 - Data flows through the router: `loader` + `Route.useLoaderData()` for reads, `useServerFn` + TanStack Query mutations for writes. Every server function and server route already runs as the caller through `context.getBase44()`. The router creates the `QueryClient` per request (`src/router.jsx`); never share one across requests with a module-level client. To read through TanStack Query instead, prefetch in the loader with `context.queryClient.ensureQueryData(options)` and read the same options with `useSuspenseQuery` in the component: `setupRouterSsrQueryIntegration` sends the server-fetched cache to the browser, so it is not fetched twice. That cache is embedded in the HTML, so the shared-cache rule above applies to it.
 - `ssr: false` only on pages that need the signed-in user, so personal data never lands in cacheable HTML, and on the auth pages and `oauth/consent` as wired above; every other page (home, listings, details, tools, pages with only browser state) stays SSR'd and may opt into edge caching via the route's `headers()` (`Cache-Control: public, s-maxage=…`).
 - Server and first client render must match: read `window`, `document` and browser storage only in effects and handlers (never in render or a `useState` initializer), and format dates and numbers with an explicit locale and time zone.
 - `/api/apps/**`, `/api/app-logs/**` and `/ws-user-apps/**` belong to the Base44 platform API — never define routes under them.
-- When working locally, prefer the Base44 CLI (`base44 dev`, `base44 deploy`, `base44 secrets set`) over adding npm scripts for Base44 tasks.
+- Deploy by building and running the Node server behind a web server/ISPmanager; do not use the Base44 CLI or a Cloudflare Worker for the standalone site.
 - Run `npm run lint` before finishing code changes. Write JavaScript/JSX only — no `.ts`/`.tsx` files and no type annotations (the generated `src/routeTree.gen.ts` is the sole exception and is never hand-edited).

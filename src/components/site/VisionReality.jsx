@@ -3,9 +3,9 @@ import MaskHeading from "./MaskHeading";
 import Reveal from "./Reveal";
 
 const BEFORE =
-  "https://media.base44.com/images/public/6b1d843e0aa79a5d85488239/385c890e46e9966da84aaee333e58c6b_generated_image.png";
+  "/assets/rempo/vision1.jpg";
 const AFTER =
-  "https://media.base44.com/images/public/6b1d843e0aa79a5d85488239/f7ec5e22ce8db9515b31c2dc5b305099_generated_image.png";
+  "/assets/rempo/vision2.jpg";
 
 const FACTS = [
   { value: "1:1", label: "Визуализация и готовый объект совпадают до розетки" },

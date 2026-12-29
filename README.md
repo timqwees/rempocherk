@@ -1,6 +1,22 @@
 # rempocherk
 
-A full-stack Base44 app: [TanStack Start](https://tanstack.com/start) (React 19, plain JavaScript) with file-based routes, server functions and server routes, server-rendered and hosted by Base44.
+React/TanStack Start SSR site for «Почерк ремонта» (rempocherk.ru). The public site — pages, content and design — stays React. A PHP/QweesCore backend handles lead submissions and machine-readable SEO endpoints. The app is self-hosted on Node and does not use Base44 or Cloudflare Workers at runtime.
+
+## Architecture
+
+| Layer | Role |
+| --- | --- |
+| React (TanStack Start SSR) | All public pages, server-rendered HTML, JSON-LD, client app. |
+| Node adapter (`scripts/node-server.mjs`) | Serves `dist/client`, runs the SSR handler, proxies `/send/email` and the SEO endpoints to PHP. |
+| PHP/QweesCore (`rempocherk-php`) | `/send/email` (email + optional CRM), anti-bot/rate limiting, `/robots.txt`, sitemaps, `/llms*.txt`. |
+
+The full PHP site inside `rempocherk-php` is a fallback/starter. For this hybrid setup only its `/send/email` and SEO endpoints should be live; do not serve its pages as the main public site.
+
+## Requirements
+
+- Node 22+ (verified on 22.24) and npm
+- PHP 8.2+ with the extensions QweesCore needs (pdo/sqlite or mysql, curl, mail/SMTP), and writable `storage/`
+- nginx/Caddy or an ISPmanager Node app in front of Node
 
 ## Routes
 
@@ -13,47 +29,155 @@ A full-stack Base44 app: [TanStack Start](https://tanstack.com/start) (React 19,
 - `/kontakty` — contacts
 - `/privacy` — privacy policy
 
-## Run locally
+Machine-readable endpoints served by PHP and proxied by Node:
 
-## Run locally
+- `/robots.txt`
+- `/sitemap.xml`, `/sitemap-pages.xml`, `/sitemap-services.xml`, `/sitemap-blog.xml`
+- `/llms.txt`, `/llms-full.txt`
+
+## Local run
 
 ```bash
 npm ci
-base44 login   # one-time per machine
-base44 link    # one-time per clone
-base44 dev     # local backend + app together
+
+# Start the PHP/QweesCore backend separately (example: its own HTTP port).
+# Then build and run the Node SSR app:
+npm run build
+PORT=3000 HOST=127.0.0.1 PHP_ENDPOINT=http://127.0.0.1:8080 npm start
+# open http://localhost:3000
 ```
 
-## Build and publish
+`npm run dev` runs the Vite dev server. It proxies `/send/email` and the SEO endpoints to `PHP_PROXY_TARGET` (default `http://127.0.0.1:8080`) and sends the `SITE_HOST` header (default `rempocherk.ru`) so generated URLs stay correct. Pages render even if PHP is down; form and SEO requests return 502 until it is running.
+
+If PHP is not running locally, `npm run build` and the pages still work — only `/send/email` and the SEO endpoints depend on it.
+
+## Forms and SEO endpoints
+
+- `LeadForm.jsx` and `RenovationQuiz.jsx` submit through `src/lib/phpLead.js`.
+- Request: `POST /send/email`, form-encoded, with `Accept: application/json` and `X-PHP-AJAX: 1`.
+- Success: JSON `{"success":true,...}` → the form shows its success state.
+- Validation failure: HTTP 422 JSON `{"success":false,"message":"..."}` → the form shows the error.
+- Honeypot/anti-bot responses are success-shaped but do not send mail.
+- A classic POST without JSON headers gets a `302` to `/?message_status=success...` (non-fetch forms).
+- PHP enforces 20 leads/hour/IP and 10/hour/session, plus honeypot, JS token, timestamp and phone checks. By default it uses the direct connection IP; set `TRUST_PROXY_IP=1` only when PHP is reachable exclusively through a trusted proxy.
+- The Node proxy resolves the client IP (socket address, or `CF-Connecting-IP`/rightmost `X-Forwarded-For` when Node has `TRUST_PROXY_IP=1`) and overwrites `X-Forwarded-For`/`X-Real-IP` before calling PHP. Set `TRUST_PROXY_IP=1` on Node when it sits behind nginx/Cloudflare; otherwise leave it off so it uses the direct socket address. Never enable PHP's trust flag if clients can reach PHP directly, or they can spoof the header.
+- SEO endpoints are served by PHP so sitemaps/`llms` stay in one place. Node proxies them to `PHP_ENDPOINT` while preserving the original `Host`. A web server can also route them directly to PHP instead.
+
+Same-origin is the default and recommended: no build-time env is needed. Only set `VITE_PHP_ENDPOINT` (build-time) when the browser must post directly to a different origin; that requires CORS on the PHP side.
+
+## Environment
+
+See `.env.example`. Key values:
+
+- `PORT`, `HOST` — Node listener (default `3000`, `0.0.0.0`).
+- `PHP_ENDPOINT` — internal HTTP URL of the PHP backend (default `http://127.0.0.1:8080`).
+- `VITE_PHP_ENDPOINT` — build-time only; use only for a separate-origin PHP endpoint.
+- `PHP_PROXY_TARGET`, `SITE_HOST` — dev-server proxy target/host.
+- PHP side: `EMAIL`/`EMAIL_NICKNAME`/SMTP credentials, database, and optionally `BITRIX24_WEBHOOK`. Leave `BITRIX24_WEBHOOK` unset to disable CRM. Recipients are `info@rempocherk.ru` and `zakaz@rempocherk.ru`.
+
+## Build and deploy
 
 ```bash
-npm run build         # -> dist/client (assets) + dist/server (the Worker)
-base44 deploy         # or publish from the Base44 builder
+# on the server or CI
+npm ci
+npm run build
+PHP_ENDPOINT=http://127.0.0.1:8080 PORT=3000 HOST=127.0.0.1 node scripts/node-server.mjs
 ```
 
-### Hosting requirements
+Build output: `dist/client` (static assets) and `dist/server/server.js` (Node SSR entry). Do not commit `dist/`, `.env` or `.wrangler/`.
 
-This is a TanStack Start SSR application, not a static SPA. Deploy the generated
-Cloudflare Worker together with `dist/client`; do not serve only `dist/client`
-from a static hosting mode. Base44 Deploy supplies the `VITE_BASE44_*` values.
-For another hosting provider, configure `VITE_BASE44_APP_ID`,
-`VITE_BASE44_APP_BASE_URL`, and (if used by the app) `VITE_BASE44_FUNCTIONS_VERSION`
-before running the build. Without them, page SSR still works, but Base44 lead
-forms and analytics cannot connect to the backend.
+Example systemd unit:
 
-There is no `index.html`: the HTML document is rendered on the server from `src/routes/__root.jsx`. The build runs through the [Cloudflare Vite plugin](https://developers.cloudflare.com/workers/vite-plugin/), so dev and build both execute server code in `workerd`.
+```ini
+[Unit]
+Description=rempocherk Node SSR
+After=network.target
 
-## How the pieces fit
+[Service]
+WorkingDirectory=/var/www/rempocherk
+Environment=PORT=3000
+Environment=HOST=127.0.0.1
+Environment=PHP_ENDPOINT=http://127.0.0.1:8080
+ExecStart=/usr/bin/node scripts/node-server.mjs
+Restart=always
+User=www-data
 
-- **Pages** are files in `src/routes/`. A route's `loader` runs on the server for a document request and in the browser for a client navigation; `Route.useLoaderData()` gives the component the resolved data.
-- **Server functions** (in `src/lib/server-fns.js`, created with the first one) are RPCs created with `createServerFn`. `src/start.js` runs every one of them through `authMiddleware`, which sends the visitor's token along, so `context.getBase44()` returns a client acting as that visitor and entity access rules apply. `context.getBase44().asServiceRole` bypasses them, so use it only after authenticating the caller (`.middleware([requireUser])`) and checking they may access the records involved: server functions and server routes are public endpoints anyone can call with any input. See **Server Security** in `AGENTS.md`. Call it only in handlers that need Base44: it reads the platform headers, and a handler that never calls it works without them.
-- **Secrets** are read in server code with `import { secrets } from "base44:runtime"` → `secrets.get("NAME")`, inside a handler. Never `process.env`.
-- **Server routes** (`src/routes/api/*.js`) are raw HTTP endpoints for URLs something other than the app's own code requests (webhooks, downloads, feeds); the app's pages call server functions. Routes for callers without a Base44 login go under `src/routes/api/public-routes/`, the only prefix a Private app leaves open; one whose caller can prove itself (webhook, signed link) checks it with `verifyCaller` from `src/lib/auth-middleware.js`. `src/start.js` runs every request through `base44RequestMiddleware`, so their `server.handlers` receive the same `context.getBase44()` (`({ request, params, context }) => …`).
-- **Server-only code** lives in `*.server.js` files (TanStack refuses to bundle them for the browser).
-- **Auth** is resolved client-side after hydration (`useAuth()`); the server is anonymous on a document request, so give per-user pages `ssr: false`.
-- **Sign-in and gated pages** are not wired in the starter: `src/components/auth/` holds the pages (login, register, password reset, MCP consent) and a login gate for `src/routes/_authed/`, to add when the app needs them. See **Adding Authentication** in `AGENTS.md`.
-- **AI**: TanStack AI is installed and runs on the Base44 AI gateway, with no API key and usage billed to the app's AI credits. `gatewayModel(context.getBase44())` in `src/lib/ai.server.js` builds the adapter; `AGENTS.md` has a streaming chat example (a server function plus `useChat`).
-- **Caching**: the platform caches only what a route opts into via `headers()` (`Cache-Control: public, s-maxage=…`). Everything else is served fresh.
-=======
-# rempocherk
->>>>>>> origin/main
+[Install]
+WantedBy=multi-user.target
+```
+
+nginx in front of Node (all requests, including `/send/email` and SEO endpoints, go to Node, which proxies them to PHP):
+
+```nginx
+server {
+    listen 443 ssl http2;
+    server_name rempocherk.ru;
+
+    # ssl_certificate     /path/fullchain.pem;
+    # ssl_certificate_key /path/privkey.pem;
+
+    location / {
+        proxy_pass http://127.0.0.1:3000;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+}
+```
+
+If the PHP backend is only reachable through the same Apache/ISPmanager vhost (no separate HTTP port), route these paths to the PHP vhost/front controller instead and let Node handle everything else:
+
+```nginx
+location = /send/email { fastcgi_pass unix:/run/php/php-fpm.sock; include fastcgi_params; fastcgi_param SCRIPT_FILENAME /path/to/php/index.php; }
+location = /robots.txt { fastcgi_pass unix:/run/php/php-fpm.sock; include fastcgi_params; fastcgi_param SCRIPT_FILENAME /path/to/php/index.php; }
+# ... same for /sitemap*.xml and /llms*.txt
+```
+
+The exact `SCRIPT_FILENAME`/FastCGI setup depends on how `rempocherk-php` is deployed. Keep the public URL same-origin either way.
+
+SSL: use certbot or ISPmanager. After switching, verify HTTPS and the canonical host (`rempocherk.ru`, no `www` unless you intentionally redirect).
+
+## Verify
+
+```bash
+curl -sS https://rempocherk.ru/ | grep -o '<title>[^<]*'
+curl -sS https://rempocherk.ru/robots.txt | grep -i '^Sitemap'
+curl -sS https://rempocherk.ru/sitemap.xml
+curl -sS -o /dev/null -w '%{http_code}\n' https://rempocherk.ru/uslugi
+```
+
+Submit a real test lead (use a phone number you own — the email goes to the site recipients):
+
+```bash
+TS=$(( $(date +%s%3N) ))
+curl -sS -X POST https://rempocherk.ru/send/email \
+  -H 'Accept: application/json' \
+  -H 'X-PHP-AJAX: 1' \
+  -H 'Content-Type: application/x-www-form-urlencoded;charset=UTF-8' \
+  --data-urlencode 'форма=lead-form' \
+  --data-urlencode 'имя=Тест' \
+  --data-urlencode 'телефн=+79001234567' \
+  --data-urlencode 'сообщение=Проверка формы' \
+  --data-urlencode 'источник_заявки=Сайт — проверка' \
+  --data-urlencode 'object_type=Квартира' \
+  --data-urlencode 'area=50' \
+  --data-urlencode 'website=' \
+  --data-urlencode "_ts=$TS" \
+  --data-urlencode "_js_token=${TS}123"
+```
+
+Expected: JSON with `"success":true` and an email to the configured recipients. An invalid phone should return HTTP 422 with a Russian message such as «Укажите корректный номер телефона».
+
+## Base44 status
+
+The public build makes no Base44 API calls and has no Cloudflare/Worker imports: `vite.config.js` uses only `tanstackStart()` and `react()`, and `src/server.js` is a plain Fetch handler. `src/start.js` has no Base44 middleware.
+
+Legacy auth/AI modules and the `@base44/sdk` dependency may still exist in the repo for optional future use, but they are not reachable from public routes and are not in the public bundle. Remove them (and the dependency) if you never add auth or AI features.
+
+## Troubleshooting
+
+- **502 on `/send/email` or SEO endpoints** — `PHP_ENDPOINT` is unreachable from the Node host, or the web server is routing those paths to a PHP vhost that is not running.
+- **422 on submit** — the phone failed validation, the rate limit was hit, or the request bypassed the JS token/honeypot checks. Check the PHP error log.
+- **Sitemap shows the wrong host** — the `Host` header was not preserved (`PHP_ENDPOINT` on a different origin plus a proxy that rewrites it). Keep the public URL same-origin or update the generated sitemaps.
+- **Old images/Base44 URLs** — rebuild after replacing media with local files in `public/assets/rempo/`; the React build references `/assets/rempo/...`.
