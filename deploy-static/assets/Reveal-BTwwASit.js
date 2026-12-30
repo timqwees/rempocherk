@@ -1,0 +1,1 @@
+import{n,r,s as e}from"./MaskHeading-DoFeUMQU.js";import{X as t}from"./index-oWqdsLPz.js";var i=t();function a({children:t,className:a=``,delay:o=0}){return i.jsx(e.div,{className:a,initial:{opacity:0,y:32},whileInView:{opacity:1,y:0},viewport:r,transition:{duration:1,ease:n,delay:o},children:t})}export{a as t};

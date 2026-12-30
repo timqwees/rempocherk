@@ -3,7 +3,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import LeadForm from "./LeadForm";
 import LeadSuccess from "./LeadSuccess";
 
-export default function LeadDialog({ open, onOpenChange, title, description, source, defaultMessage }) {
+export default function LeadDialog({ open, onOpenChange, title, description, source, defaultMessage, minimal = false }) {
   const [sent, setSent] = useState(false);
 
   const handleOpenChange = (next) => {
@@ -26,7 +26,13 @@ export default function LeadDialog({ open, onOpenChange, title, description, sou
                 </DialogDescription>
               )}
             </DialogHeader>
-            <LeadForm key={defaultMessage} source={source} defaultMessage={defaultMessage} onSuccess={() => setSent(true)} />
+            <LeadForm
+              key={defaultMessage}
+              source={source}
+              defaultMessage={defaultMessage}
+              minimal={minimal}
+              onSuccess={() => setSent(true)}
+            />
           </>
         )}
       </DialogContent>

@@ -1,1 +1,0 @@
-import{c as e,f as t,s as n}from"./LeadSuccess-By0VOIMy.js";import{q as r}from"./index-IYf9LcNM.js";var i=r();function a({children:r,className:a=``,delay:o=0}){return i.jsx(t.div,{className:a,initial:{opacity:0,y:32},whileInView:{opacity:1,y:0},viewport:e,transition:{duration:1,ease:n,delay:o},children:r})}export{a as t};

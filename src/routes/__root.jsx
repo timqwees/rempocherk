@@ -5,6 +5,7 @@ import { Toaster } from "@/components/ui/sonner";
 import appCss from "@/index.css?url";
 import { LOGOS } from "@/components/site/siteData";
 import FloatingContact from "@/components/site/FloatingContact";
+import GlobalLeadDialog from "@/components/site/GlobalLeadDialog";
 
 export const Route = createRootRoute({
   // Per-page <title>/meta come from each route's head(); this is the shared base.
@@ -39,6 +40,7 @@ function RootComponent() {
     <>
       <Outlet />
       <FloatingContact />
+      <GlobalLeadDialog />
       <Toaster />
     </>
   );

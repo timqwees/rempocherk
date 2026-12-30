@@ -1,0 +1,1 @@
+import{X as e,t}from"./index-oWqdsLPz.js";import{t as n}from"./ServicePage-iV2jYZUy.js";var r=e(),i=()=>r.jsx(n,{page:t});export{i as component};

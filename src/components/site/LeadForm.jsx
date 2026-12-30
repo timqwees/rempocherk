@@ -15,7 +15,12 @@ function validate(form) {
   return errors;
 }
 
-export default function LeadForm({ onSuccess, source = "Сайт — заявка на консультацию", defaultMessage = "" }) {
+export default function LeadForm({
+  onSuccess,
+  source = "Сайт — заявка на консультацию",
+  defaultMessage = "",
+  minimal = false,
+}) {
   const [form, setForm] = useState({ ...EMPTY, message: defaultMessage });
   const [objectType, setObjectType] = useState(OBJECT_TYPES[0]);
   const [errors, setErrors] = useState({});
@@ -67,15 +72,42 @@ export default function LeadForm({ onSuccess, source = "Сайт — заявк�
 
   return (
     <form onSubmit={handleSubmit} noValidate className="space-y-7">
-      <ObjectTypePicker value={objectType} onChange={setObjectType} />
+      {!minimal && <ObjectTypePicker value={objectType} onChange={setObjectType} />}
 
-      <div className="grid gap-6 sm:grid-cols-2">
+      <div className={minimal ? "space-y-5" : "grid gap-6 sm:grid-cols-2"}>
+        {minimal && (
+          <FormField
+            id="lead-phone"
+            label="Телефон"
+            type="tel"
+            inputMode="tel"
+            placeholder="+7 (___) ___-__-__"
+            autoComplete="tel"
+            required
+            {...field("phone")}
+          />
+        )}
         <FormField id="lead-name" label="Имя" placeholder="Как к вам обращаться" autoComplete="name" required {...field("name")} />
-        <FormField id="lead-phone" label="Телефон" type="tel" inputMode="tel" placeholder="+7 (___) ___-__-__" autoComplete="tel" required {...field("phone")} />
+        {!minimal && (
+          <FormField
+            id="lead-phone"
+            label="Телефон"
+            type="tel"
+            inputMode="tel"
+            placeholder="+7 (___) ___-__-__"
+            autoComplete="tel"
+            required
+            {...field("phone")}
+          />
+        )}
       </div>
 
-      <FormField id="lead-area" label="Площадь, м²" inputMode="numeric" placeholder="Например, 95" {...field("area")} />
-      <FormField id="lead-message" label="О задаче" multiline rows={3} placeholder="Адрес или ЖК, состояние объекта, сроки" {...field("message")} />
+      {!minimal && (
+        <>
+          <FormField id="lead-area" label="Площадь, м²" inputMode="numeric" placeholder="Например, 95" {...field("area")} />
+          <FormField id="lead-message" label="О задаче" multiline rows={3} placeholder="Адрес или ЖК, состояние объекта, сроки" {...field("message")} />
+        </>
+      )}
 
       <div className="space-y-4">
         <button
